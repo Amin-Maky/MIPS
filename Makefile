@@ -9,6 +9,9 @@ SIM_LOGS_DIR   := $(SIM_DIR)/logs
 SW_BUILD_DIR   := sw/build
 HEX_FILE := sw/build/program.txt
 
+VIVADO_TCL := ../vivado/mips_prj.tcl
+VIVADO_XPR := $(FPGA_BUILD_DIR)/vivado_prj_mips/mips_prj.xpr
+
 # ==========================================
 # Clean Targets
 # ==========================================
@@ -59,3 +62,18 @@ asm:
 run_iss: asm
 	@echo "[ISS] Running simulation on $(HEX_FILE)..."
 	python3 tools/mips_iss.py $(HEX_FILE)
+
+# ==========================================
+# FPGA / Vivado Targets
+# ==========================================
+
+.PHONY: vivado_prj vivado_gui
+
+vivado:
+	@echo "[FPGA] Creating Vivado project..."
+	mkdir -p $(FPGA_BUILD_DIR)
+	cd $(FPGA_BUILD_DIR) && vivado -mode batch -source $(VIVADO_TCL)
+
+$(VIVADO_XPR):
+	$(MAKE) vivado_prj
+
