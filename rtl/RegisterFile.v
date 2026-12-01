@@ -40,7 +40,7 @@ module RegisterFile #(
 
     input  wire                  clk,
     input  wire                  rst,
-    input  wire                  RegWrite,   	// RW
+    input  wire                  reg_write,   	// RW
     input  wire [ADDR_WIDTH-1:0] read_addr_1, 	// Aa (rs)
     input  wire [ADDR_WIDTH-1:0] read_addr_2, 	// Ab (rt)
     input  wire [ADDR_WIDTH-1:0] write_addr, 	// Ad (rd/rt)
@@ -52,9 +52,12 @@ module RegisterFile #(
     reg [DATA_WIDTH-1:0] registers [0:REG_AMOUNT-1];
 
     // Asynchronous (Combinational) Dual-Port Read
-    assign read_data_1 = (read_addr_1 == {ADDR_WIDTH{1'b0}})) ? {DATA_WIDTH{1'b0}} : registers[read_addr_1];
-    assign read_data_2 = (read_addr_2 == {ADDR_WIDTH{1'b0}})) ? {DATA_WIDTH{1'b0}} : registers[read_addr_2];
-    
+    assign read_data_1 = (read_addr_1 == {ADDR_WIDTH{1'b0}})    ? {DATA_WIDTH{1'b0}} :
+                     (reg_write && (read_addr_1 == write_addr)) ? write_data         : registers[read_addr_1];
+
+    assign read_data_2 = (read_addr_2 == {ADDR_WIDTH{1'b0}})    ? {DATA_WIDTH{1'b0}} :
+                     (reg_write && (read_addr_2 == write_addr)) ? write_data         : registers[read_addr_2];
+
     /* // for legacy test
     assign read_data_1 = (!USE_LEGACY_INIT && (read_addr_1 == {ADDR_WIDTH{1'b0}})) ? {DATA_WIDTH{1'b0}} : registers[read_addr_1];
     assign read_data_2 = (!USE_LEGACY_INIT && (read_addr_2 == {ADDR_WIDTH{1'b0}})) ? {DATA_WIDTH{1'b0}} : registers[read_addr_2];
